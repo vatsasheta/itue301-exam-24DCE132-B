@@ -1,0 +1,19 @@
+{
+  "name": "library-book-management-backend",
+  "version": "1.0.0",
+  "description": "Backend for Library Book Management System - ITUE301 Set B Exam",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["library", "express", "mongoose", "exam"],
+  "author": "24DCE132 (Batch B)",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.2"
+  }
+}
