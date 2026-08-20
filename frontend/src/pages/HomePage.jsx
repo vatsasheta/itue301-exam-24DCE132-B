@@ -1,107 +1,97 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Library, BookmarkPlus, Layers, Database, ShieldCheck } from 'lucide-react';
+import { BookOpen, Library, BookmarkPlus, Clock, CheckCircle2, ArrowRight } from 'lucide-react';
 
 const HomePage = () => {
   return (
-    <div>
+    <div className="home-container">
       {/* Hero Banner */}
       <div className="hero-card">
-        <h1 className="hero-title">Library Book Management System</h1>
-        <p className="hero-subtitle">
-          Digitizing books, members, and borrowing workflows for college libraries. Built with React, Express.js, and MongoDB.
-        </p>
+        <div className="hero-content">
+          <div className="hero-badge">
+            <BookOpen size={14} />
+            <span>Library Management Hub</span>
+          </div>
+          <h1 className="hero-title">Library Book Management System</h1>
+          <p className="hero-subtitle">
+            Manage book collections, track real-time availability, and streamline member borrowing workflows efficiently.
+          </p>
 
-        <div className="candidate-strip">
-          <span><strong>Candidate:</strong> 24DCE132</span>
-          <span>•</span>
-          <span><strong>Batch:</strong> B</span>
-          <span>•</span>
-          <span><strong>Exam Set:</strong> SET B</span>
-        </div>
-
-        <div style={{ marginTop: '2rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          <Link to="/books" className="btn btn-primary">
-            <Library size={18} />
-            <span>Browse Books Catalogue</span>
-          </Link>
-          <Link to="/borrow" className="btn btn-secondary">
-            <BookmarkPlus size={18} />
-            <span>Borrow a Book</span>
-          </Link>
+          <div className="hero-actions">
+            <Link to="/books" className="btn btn-primary">
+              <Library size={18} />
+              <span>Browse Catalogue</span>
+              <ArrowRight size={16} />
+            </Link>
+            <Link to="/borrow" className="btn btn-secondary">
+              <BookmarkPlus size={18} />
+              <span>Issue / Borrow Book</span>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* System Highlights / Stats */}
-      <div className="grid-stats">
-        <div className="stat-card">
-          <div className="stat-icon-wrapper">
+      {/* Feature Highlights */}
+      <div className="grid-features">
+        <div className="feature-card">
+          <div className="feature-icon-wrapper">
             <Library size={24} />
           </div>
-          <div>
-            <div className="stat-label">Task 1 & 4</div>
-            <div className="stat-value">Books Catalogue</div>
-          </div>
+          <h3 className="feature-title">Book Catalogue</h3>
+          <p className="feature-desc">
+            Explore our curated inventory with category tags and real-time loan availability status.
+          </p>
+          <Link to="/books" className="feature-link">
+            <span>View all books</span>
+            <ArrowRight size={14} />
+          </Link>
         </div>
 
-        <div className="stat-card">
-          <div className="stat-icon-wrapper">
+        <div className="feature-card">
+          <div className="feature-icon-wrapper">
             <BookmarkPlus size={24} />
           </div>
-          <div>
-            <div className="stat-label">Task 2</div>
-            <div className="stat-value">Borrowing Form</div>
-          </div>
+          <h3 className="feature-title">Borrowing System</h3>
+          <p className="feature-desc">
+            Quickly register book issues with live summary verification and automatic return scheduling.
+          </p>
+          <Link to="/borrow" className="feature-link">
+            <span>Borrow a book</span>
+            <ArrowRight size={14} />
+          </Link>
         </div>
 
-        <div className="stat-card">
-          <div className="stat-icon-wrapper">
-            <Layers size={24} />
+        <div className="feature-card">
+          <div className="feature-icon-wrapper">
+            <Clock size={24} />
           </div>
-          <div>
-            <div className="stat-label">Task 3</div>
-            <div className="stat-value">Express REST API</div>
-          </div>
-        </div>
-
-        <div className="stat-card">
-          <div className="stat-icon-wrapper">
-            <Database size={24} />
-          </div>
-          <div>
-            <div className="stat-label">Task 5</div>
-            <div className="stat-value">MongoDB Schemas</div>
+          <h3 className="feature-title">Real-Time Tracking</h3>
+          <p className="feature-desc">
+            Instant updates on book loan statuses, overdue tracking, and member checkout history.
+          </p>
+          <div className="feature-badge">
+            <CheckCircle2 size={14} color="#34d399" />
+            <span>Active & Synced</span>
           </div>
         </div>
       </div>
 
-      {/* Architecture Overview Section */}
-      <div className="form-card" style={{ marginTop: '2rem' }}>
-        <h2 style={{ fontSize: '1.35rem', marginBottom: '1rem', color: '#fff' }}>
-          Practical Examination Specification Checklist
-        </h2>
-        <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          <li style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#94a3b8' }}>
-            <ShieldCheck size={18} color="#34d399" />
-            <span><strong>Task 1:</strong> Component Architecture (HomePage, BooksPage, BorrowPage, BookCard with props & status badge)</span>
-          </li>
-          <li style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#94a3b8' }}>
-            <ShieldCheck size={18} color="#34d399" />
-            <span><strong>Task 2:</strong> React Router client-side routing & controlled state management with live preview</span>
-          </li>
-          <li style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#94a3b8' }}>
-            <ShieldCheck size={18} color="#34d399" />
-            <span><strong>Task 3:</strong> Express REST API with custom <code style={{ color: '#a5b4fc' }}>requestLogger</code> & global JSON <code style={{ color: '#a5b4fc' }}>errorHandler</code></span>
-          </li>
-          <li style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#94a3b8' }}>
-            <ShieldCheck size={18} color="#34d399" />
-            <span><strong>Task 4:</strong> REST API Consumption via async <code style={{ color: '#a5b4fc' }}>useEffect</code> handling <code style={{ color: '#a5b4fc' }}>data</code>, <code style={{ color: '#a5b4fc' }}>loading</code>, and <code style={{ color: '#a5b4fc' }}>error</code> states</span>
-          </li>
-          <li style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', color: '#94a3b8' }}>
-            <ShieldCheck size={18} color="#34d399" />
-            <span><strong>Task 5:</strong> Mongoose Schemas (Book, Member, Borrowing) with references, enum validation & error handling</span>
-          </li>
-        </ul>
+      {/* Quick Info Banner */}
+      <div className="info-banner">
+        <div className="info-banner-item">
+          <span className="info-number">100%</span>
+          <span className="info-text">Digital Tracking</span>
+        </div>
+        <div className="info-divider"></div>
+        <div className="info-banner-item">
+          <span className="info-number">Instant</span>
+          <span className="info-text">Availability Status</span>
+        </div>
+        <div className="info-divider"></div>
+        <div className="info-banner-item">
+          <span className="info-number">Clean</span>
+          <span className="info-text">Member Records</span>
+        </div>
       </div>
     </div>
   );

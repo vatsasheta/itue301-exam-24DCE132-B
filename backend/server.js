@@ -15,7 +15,7 @@ const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/library_db';
 
 // -------------------------------------------------------------
-// Initial in-memory fallback data (for Task 3 & 4 standalone)
+// Initial in-memory fallback data 
 // -------------------------------------------------------------
 let inMemoryBooks = [
   {
@@ -69,7 +69,7 @@ let inMemoryBorrowings = [
   {
     _id: '66c4c92b8e3a2b001a999001',
     id: '1',
-    memberName: 'John Doe',
+    memberName: 'Tom Holland',
     bookTitle: 'Design Patterns',
     memberId: '66c4c92b8e3a2b001a777001',
     bookId: '66c4c92b8e3a2b001a222222',
@@ -80,7 +80,7 @@ let inMemoryBorrowings = [
   {
     _id: '66c4c92b8e3a2b001a999002',
     id: '2',
-    memberName: 'Alice Smith',
+    memberName: 'Will Smith',
     bookTitle: 'Full Stack React Projects',
     memberId: '66c4c92b8e3a2b001a777002',
     bookId: '66c4c92b8e3a2b001a555555',
@@ -94,16 +94,16 @@ let inMemoryMembers = [
   {
     _id: '66c4c92b8e3a2b001a777001',
     id: '1',
-    name: 'John Doe',
-    email: 'john.doe@example.com',
+    name: 'Tom Holland',
+    email: 'tom.holland@example.com',
     phone: '9876543210',
     department: 'Computer Engineering',
   },
   {
     _id: '66c4c92b8e3a2b001a777002',
     id: '2',
-    name: 'Alice Smith',
-    email: 'alice.smith@example.com',
+    name: 'Will Smith',
+    email: 'will.smith@example.com',
     phone: '9876543211',
     department: 'Information Technology',
   },
@@ -146,7 +146,7 @@ mongoose
 // -------------------------------------------------------------
 app.use(cors());
 app.use(express.json());
-app.use(requestLogger); // Custom request logger required in Task 3
+app.use(requestLogger); // Custom request logger 
 
 // -------------------------------------------------------------
 // REST API Routes
@@ -176,7 +176,7 @@ app.get('/', (req, res) => {
 });
 
 /**
- * Task 3 & Task 4: GET /api/v1/books
+ * GET /api/v1/books
  * Purpose: Return all books
  * Status: 200 OK
  */
@@ -202,7 +202,7 @@ app.get('/api/v1/books', async (req, res, next) => {
 });
 
 /**
- * Task 5: POST /api/v1/books
+ * POST /api/v1/books
  * Purpose: Create a new book with Mongoose validation
  * Status: 201 Created
  */
@@ -261,7 +261,7 @@ app.post('/api/v1/books', async (req, res, next) => {
 });
 
 /**
- * Task 3: GET /api/v1/borrowings
+ * GET /api/v1/borrowings
  * Purpose: Return all borrowing records
  * Status: 200 OK
  */
@@ -291,7 +291,7 @@ app.get('/api/v1/borrowings', async (req, res, next) => {
 });
 
 /**
- * Task 3 & Task 5: POST /api/v1/borrowings
+ * POST /api/v1/borrowings
  * Purpose: Create a new borrowing record
  * Status: 201 Created
  */
@@ -403,7 +403,7 @@ app.post('/api/v1/borrowings', async (req, res, next) => {
 });
 
 /**
- * Task 5: Member endpoints (GET & POST)
+ * Member endpoints (GET & POST)
  */
 app.get('/api/v1/members', async (req, res, next) => {
   try {
@@ -458,7 +458,7 @@ app.post('/api/v1/members', async (req, res, next) => {
 });
 
 /**
- * Task 5: Validation Failure Demonstration Endpoint
+ * Validation Failure Demonstration Endpoint
  * Purpose: Demonstrates schema validation failure with structured JSON error response
  */
 app.post('/api/v1/test-validation', async (req, res, next) => {

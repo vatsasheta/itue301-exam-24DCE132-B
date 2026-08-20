@@ -6,7 +6,7 @@ import BooksPage from './pages/BooksPage';
 import BorrowPage from './pages/BorrowPage';
 
 /**
- * Task 2: React Router Configuration
+ * React Router Configuration
  * Routes:
  *  - /        -> HomePage
  *  - /books   -> BooksPage
@@ -27,11 +27,7 @@ function App() {
         </main>
 
         <footer className="footer">
-          <p>
-            ITUE301 Advanced Web Development Frameworks Practical Examination (SET B)
-            <br />
-            <strong>Candidate:</strong> 24DCE132 | <strong>Batch:</strong> B | CHAROTAR UNIVERSITY OF SCIENCE AND TECHNOLOGY
-          </p>
+          <p>© {new Date().getFullYear()} LibriTrack — Library Book Management System. All rights reserved.</p>
         </footer>
       </div>
     </Router>

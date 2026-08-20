@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
-import { BookmarkPlus, Calendar, User, BookOpen, CheckCircle, Clock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { BookmarkPlus, Calendar, User, BookOpen, CheckCircle, Clock, ArrowRight, BookCheck } from 'lucide-react';
 
 /**
- * Task 2: BorrowPage Component
- * Controlled form using useState
- * Contains: Member name, Book title, Borrow date, Return date
- * Displays entered/selected values in real-time as state changes
+ * BorrowPage Component
+ * Controlled form using useState with real-time live preview summary.
  * Submits to POST /api/v1/borrowings
  */
 const BorrowPage = () => {
-  // Controlled component state for all required form fields
+  const location = useLocation();
+
+  // Controlled component state for form fields
   const [formData, setFormData] = useState({
     memberName: '',
     bookTitle: '',
@@ -21,6 +22,18 @@ const BorrowPage = () => {
   const [successMessage, setSuccessMessage] = useState(null);
   const [submitError, setSubmitError] = useState(null);
 
+  // Pre-fill book title from query parameter if available (e.g. /borrow?book=Clean+Code)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const prefillBook = params.get('book');
+    if (prefillBook) {
+      setFormData((prev) => ({
+        ...prev,
+        bookTitle: prefillBook,
+      }));
+    }
+  }, [location.search]);
+
   // Controlled input change handler
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -28,12 +41,11 @@ const BorrowPage = () => {
       ...prev,
       [name]: value,
     }));
-    // Clear alerts on modification
     if (successMessage) setSuccessMessage(null);
     if (submitError) setSubmitError(null);
   };
 
-  // Submit to Express backend (Task 3 / Task 5 integration)
+  // Submit to Express backend
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -53,8 +65,8 @@ const BorrowPage = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          memberName: formData.memberName,
-          bookTitle: formData.bookTitle,
+          memberName: formData.memberName.trim(),
+          bookTitle: formData.bookTitle.trim(),
           borrowDate: formData.borrowDate,
           returnDate: formData.returnDate,
           status: 'borrowed',
@@ -70,6 +82,7 @@ const BorrowPage = () => {
       setSuccessMessage(
         `Borrowing record successfully registered for "${formData.bookTitle}" by ${formData.memberName}!`
       );
+
       // Reset form
       setFormData({
         memberName: '',
@@ -79,19 +92,19 @@ const BorrowPage = () => {
       });
     } catch (err) {
       console.error('Submission error:', err);
-      setSubmitError(err.message || 'Error communicating with backend');
+      setSubmitError(err.message || 'Error communicating with backend server.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div>
+    <div className="borrow-container">
       <div className="section-header">
         <div>
           <h1 className="section-title">Borrow a Book</h1>
           <p className="section-desc">
-            Fill out the controlled form below to register a book borrowing transaction.
+            Complete the form to register a new book loan transaction.
           </p>
         </div>
       </div>
@@ -104,7 +117,7 @@ const BorrowPage = () => {
       )}
 
       {submitError && (
-        <div className="error-card" style={{ padding: '1rem', margin: '0 0 1.5rem 0' }}>
+        <div className="alert-error">
           <span>{submitError}</span>
         </div>
       )}
@@ -112,35 +125,33 @@ const BorrowPage = () => {
       <div className="form-grid-layout">
         {/* Controlled Form Section */}
         <div className="form-card">
-          <h2 style={{ fontSize: '1.25rem', marginBottom: '1.25rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h2 className="form-card-title">
             <BookmarkPlus size={20} color="#818cf8" />
-            <span>Borrowing Information Form</span>
+            <span>Borrowing Information</span>
           </h2>
 
           <form onSubmit={handleSubmit}>
-            {/* 1. Member Name (Controlled) */}
+            {/* Member Name */}
             <div className="form-group">
               <label className="form-label" htmlFor="memberName">
-                Member Name <span style={{ color: '#f87171' }}>*</span>
+                Member Name <span className="required-star">*</span>
               </label>
-              <div style={{ position: 'relative' }}>
-                <input
-                  id="memberName"
-                  type="text"
-                  name="memberName"
-                  className="form-input"
-                  placeholder="e.g. John Doe"
-                  value={formData.memberName}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
+              <input
+                id="memberName"
+                type="text"
+                name="memberName"
+                className="form-input"
+                placeholder="e.g. John Doe"
+                value={formData.memberName}
+                onChange={handleChange}
+                required
+              />
             </div>
 
-            {/* 2. Book Title (Controlled) */}
+            {/* Book Title */}
             <div className="form-group">
               <label className="form-label" htmlFor="bookTitle">
-                Book Title <span style={{ color: '#f87171' }}>*</span>
+                Book Title <span className="required-star">*</span>
               </label>
               <input
                 id="bookTitle"
@@ -154,109 +165,103 @@ const BorrowPage = () => {
               />
             </div>
 
-            {/* 3. Borrow Date (Controlled) */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="borrowDate">
-                Borrow Date <span style={{ color: '#f87171' }}>*</span>
-              </label>
-              <input
-                id="borrowDate"
-                type="date"
-                name="borrowDate"
-                className="form-input"
-                value={formData.borrowDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
+            {/* Dates in row */}
+            <div className="form-row-dates">
+              <div className="form-group">
+                <label className="form-label" htmlFor="borrowDate">
+                  Borrow Date <span className="required-star">*</span>
+                </label>
+                <input
+                  id="borrowDate"
+                  type="date"
+                  name="borrowDate"
+                  className="form-input"
+                  value={formData.borrowDate}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-            {/* 4. Return Date (Controlled) */}
-            <div className="form-group">
-              <label className="form-label" htmlFor="returnDate">
-                Return Date <span style={{ color: '#f87171' }}>*</span>
-              </label>
-              <input
-                id="returnDate"
-                type="date"
-                name="returnDate"
-                className="form-input"
-                value={formData.returnDate}
-                onChange={handleChange}
-                required
-              />
+              <div className="form-group">
+                <label className="form-label" htmlFor="returnDate">
+                  Scheduled Return Date <span className="required-star">*</span>
+                </label>
+                <input
+                  id="returnDate"
+                  type="date"
+                  name="returnDate"
+                  className="form-input"
+                  value={formData.returnDate}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
 
             <button
               type="submit"
-              className="btn btn-primary"
-              style={{ width: '100%', marginTop: '0.5rem' }}
+              className="btn btn-primary btn-block"
               disabled={submitting}
             >
-              <BookmarkPlus size={18} />
-              <span>{submitting ? 'Submitting Record...' : 'Confirm Borrowing'}</span>
+              <BookCheck size={18} />
+              <span>{submitting ? 'Registering Record...' : 'Confirm Loan Registration'}</span>
             </button>
           </form>
         </div>
 
-        {/* Meaningful Real-Time State Display / Live Summary Card (Task 2 Requirement) */}
+        {/* Real-Time Live Preview Summary Card */}
         <div>
           <div className="live-preview-card">
-            <span className="preview-badge">Live State Preview</span>
+            <span className="preview-badge">Live Summary</span>
 
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '1.25rem', color: '#fff' }}>
-              Transaction Summary
-            </h3>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
-              Live updates as state values change via <code style={{ color: '#a5b4fc' }}>useState</code> controlled inputs.
+            <h3 className="preview-heading">Loan Summary</h3>
+            <p className="preview-subheading">
+              Updates in real-time as you fill in the details.
             </p>
 
             <div className="preview-field">
               <span className="preview-label">
-                <User size={15} style={{ display: 'inline', marginRight: '6px' }} />
-                Member Name:
+                <User size={15} className="preview-icon" />
+                Member:
               </span>
               <span className={`preview-value ${!formData.memberName ? 'empty' : ''}`}>
-                {formData.memberName || '(Waiting for input...)'}
+                {formData.memberName || 'Not entered yet'}
               </span>
             </div>
 
             <div className="preview-field">
               <span className="preview-label">
-                <BookOpen size={15} style={{ display: 'inline', marginRight: '6px' }} />
-                Selected Book:
+                <BookOpen size={15} className="preview-icon" />
+                Book Title:
               </span>
               <span className={`preview-value ${!formData.bookTitle ? 'empty' : ''}`}>
-                {formData.bookTitle || '(Waiting for input...)'}
+                {formData.bookTitle || 'Not entered yet'}
               </span>
             </div>
 
             <div className="preview-field">
               <span className="preview-label">
-                <Calendar size={15} style={{ display: 'inline', marginRight: '6px' }} />
-                Borrow Date:
+                <Calendar size={15} className="preview-icon" />
+                Issue Date:
               </span>
               <span className="preview-value">{formData.borrowDate || 'N/A'}</span>
             </div>
 
             <div className="preview-field">
               <span className="preview-label">
-                <Clock size={15} style={{ display: 'inline', marginRight: '6px' }} />
-                Scheduled Return:
+                <Clock size={15} className="preview-icon" />
+                Due Date:
               </span>
               <span className="preview-value">{formData.returnDate || 'N/A'}</span>
             </div>
 
             <div className="preview-field">
-              <span className="preview-label">Status:</span>
-              <span className="status-badge available" style={{ fontSize: '0.72rem' }}>
+              <span className="preview-label">Initial Status:</span>
+              <span className="status-badge available">
                 <span className="status-dot"></span>
-                borrowed (default)
+                Borrowed
               </span>
             </div>
-          </div>
-
-          <div style={{ marginTop: '1.5rem', padding: '1rem 1.25rem', background: 'rgba(255, 255, 255, 0.03)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', fontSize: '0.85rem', color: '#94a3b8' }}>
-            💡 <strong>Task 2 State Verification:</strong> Notice how typing into the form immediately updates the live state preview above without causing a full-page reload.
           </div>
         </div>
       </div>

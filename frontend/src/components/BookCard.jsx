@@ -1,37 +1,50 @@
 import React from 'react';
-import { User, Tag, CheckCircle2, XCircle } from 'lucide-react';
+import { User, Tag, BookmarkPlus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 /**
- * Task 1: BookCard Component
- * Accepts props: title, author, category, available
- * Displays all four values with visual distinction for availability status
+ * Reusable BookCard Component
+ * Props: title, author, category, available
+ * Displays details with visual distinction for availability status
  */
 const BookCard = ({ title, author, category, available }) => {
   const isAvailable = Boolean(available);
 
   return (
     <div className="book-card">
-      <div>
+      <div className="book-card-top">
         <div className="book-card-header">
           <h3 className="book-title">{title || 'Untitled Book'}</h3>
-          {/* Availability status badge with distinct styling */}
           <span className={`status-badge ${isAvailable ? 'available' : 'unavailable'}`}>
             <span className="status-dot"></span>
-            {isAvailable ? 'Available' : 'Not Available'}
+            {isAvailable ? 'Available' : 'Borrowed'}
           </span>
         </div>
 
         <div className="book-author">
-          <User size={15} color="#94a3b8" />
+          <User size={15} />
           <span>{author || 'Unknown Author'}</span>
         </div>
       </div>
 
-      <div style={{ marginTop: '1.25rem' }}>
+      <div className="book-card-footer">
         <div className="book-category-tag">
-          <Tag size={13} color="#a5b4fc" />
+          <Tag size={13} />
           <span>{category || 'General'}</span>
         </div>
+
+        {isAvailable ? (
+          <Link
+            to={`/borrow?book=${encodeURIComponent(title || '')}`}
+            className="book-borrow-btn"
+            title="Borrow this book"
+          >
+            <BookmarkPlus size={14} />
+            <span>Borrow</span>
+          </Link>
+        ) : (
+          <span className="book-borrow-disabled">On Loan</span>
+        )}
       </div>
     </div>
   );
