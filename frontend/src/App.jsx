@@ -1,17 +1,47 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import NavBar from './components/NavBar';
+import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import BookAppointmentPage from './pages/BookAppointmentPage';
+import MyAppointmentsPage from './pages/MyAppointmentsPage';
+import DoctorPanel from './pages/DoctorPanel';
 
 function App() {
   return (
     <AuthProvider>
-      <header className="navbar">
-        <span className="navbar-brand">MediSlot Clinic</span>
-      </header>
-      <main className="container">
-        <div className="card">
-          <h1 className="page-title">MediSlot Appointment Booking System</h1>
-          <p>Base project layout and styling initialized.</p>
-        </div>
-      </main>
+      <BrowserRouter>
+        <NavBar />
+        <main className="container">
+          <Routes>
+            <Route path="/" element={<LoginPage />} />
+            <Route
+              path="/book"
+              element={
+                <ProtectedRoute>
+                  <BookAppointmentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/my-appointments"
+              element={
+                <ProtectedRoute>
+                  <MyAppointmentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor"
+              element={
+                <ProtectedRoute requiredRole="doctor">
+                  <DoctorPanel />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </main>
+      </BrowserRouter>
     </AuthProvider>
   );
 }
