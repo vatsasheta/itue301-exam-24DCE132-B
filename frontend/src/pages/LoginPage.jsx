@@ -2,30 +2,50 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!email || !password) {
-      setMessage('Please enter email and password.');
-      return;
+    setError('');
+    setLoading(true);
+
+    const endpoint = isRegister ? '/api/v1/auth/register' : '/api/v1/auth/login';
+    const payload = isRegister
+      ? { name, email, phone, password }
+      : { email, password };
+
+    try {
+      const res = await fetch(`${API_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || 'Authentication failed');
+        return;
+      }
+
+      login(data.user, data.token);
+      navigate(data.user.role === 'doctor' ? '/doctor' : '/my-appointments');
+    } catch {
+      setError('Unable to reach the server. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    const demoUser = {
-      id: 'preview-user',
-      name: name || email.split('@')[0],
-      email,
-      role: 'patient',
-    };
-    login(demoUser, 'preview-token');
-    navigate('/my-appointments');
   }
 
   return (
@@ -34,7 +54,7 @@ function LoginPage() {
         {isRegister ? 'Patient Registration' : 'MediSlot Login'}
       </h1>
 
-      {message && <div className="alert alert-error">{message}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
 
       <form onSubmit={handleSubmit}>
         {isRegister && (
@@ -85,12 +105,22 @@ function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter password"
+            minLength={6}
             required
           />
         </div>
 
-        <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-          {isRegister ? 'Register' : 'Sign In'}
+        <button
+          type="submit"
+          className="btn btn-primary"
+          style={{ width: '100%' }}
+          disabled={loading}
+        >
+          {loading
+            ? 'Please wait...'
+            : isRegister
+            ? 'Register'
+            : 'Sign In'}
         </button>
       </form>
 
@@ -101,7 +131,7 @@ function LoginPage() {
           className="link-btn"
           onClick={() => {
             setIsRegister((prev) => !prev);
-            setMessage('');
+            setError('');
           }}
         >
           {isRegister ? 'Sign In' : 'Create Account'}

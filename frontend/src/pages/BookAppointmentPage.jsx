@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const ALLOWED_TIME_SLOTS = [
   '09:00',
@@ -11,21 +15,58 @@ const ALLOWED_TIME_SLOTS = [
   '12:30',
 ];
 
-const SAMPLE_DOCTORS = [
-  { _id: '1', name: 'Dr. Ananya Mehta', specialization: 'General Medicine', consultationFee: 500, isAvailable: true },
-  { _id: '2', name: 'Dr. Rohan Patel', specialization: 'Cardiology', consultationFee: 1200, isAvailable: true },
-  { _id: '3', name: 'Dr. Priya Nair', specialization: 'Dermatology', consultationFee: 750, isAvailable: true },
-];
-
 function BookAppointmentPage() {
-  const [doctors] = useState(SAMPLE_DOCTORS);
-  const [doctorId, setDoctorId] = useState(SAMPLE_DOCTORS[0]._id);
+  const [doctors, setDoctors] = useState([]);
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
+  const [doctorId, setDoctorId] = useState('');
   const [date, setDate] = useState('');
   const [timeSlot, setTimeSlot] = useState(ALLOWED_TIME_SLOTS[0]);
   const [visitType, setVisitType] = useState('in-person');
-  const [feedback, setFeedback] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
-  // Derive payable fee during render instead of storing in separate state
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchDoctors() {
+      setLoadingDoctors(true);
+      setError('');
+      try {
+        const res = await fetch(`${API_URL}/api/v1/doctors`);
+        if (!res.ok) {
+          throw new Error('Failed to load doctors');
+        }
+        const data = await res.json();
+        if (!ignore) {
+          const list = data.doctors || [];
+          setDoctors(list);
+          const firstAvailable = list.find((doc) => doc.isAvailable) || list[0];
+          if (firstAvailable) {
+            setDoctorId(firstAvailable._id);
+          }
+        }
+      } catch {
+        if (!ignore) {
+          setError('Unable to load doctors list. Please try again.');
+        }
+      } finally {
+        if (!ignore) {
+          setLoadingDoctors(false);
+        }
+      }
+    }
+
+    fetchDoctors();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Derive payable fee during render from selected doctor and visit type
   const selectedDoctor = doctors.find((doc) => doc._id === doctorId);
   const payableFee = selectedDoctor
     ? visitType === 'video'
@@ -33,18 +74,56 @@ function BookAppointmentPage() {
       : selectedDoctor.consultationFee
     : 0;
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    setFeedback(
-      `Ready to book with ${selectedDoctor?.name} on ${date} at ${timeSlot} (${visitType}) for ₹${payableFee}.`
-    );
+    setError('');
+    setSuccessMsg('');
+    setSubmitting(true);
+
+    try {
+      const res = await fetch(`${API_URL}/api/v1/appointments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          doctorId,
+          date,
+          timeSlot,
+          visitType,
+        }),
+      });
+
+      if (res.status === 401) {
+        logout();
+        navigate('/');
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || 'Could not book appointment.');
+        return;
+      }
+
+      setSuccessMsg(
+        `Appointment booked successfully! Appointment No: ${data.appointment.appointmentNo}`
+      );
+    } catch {
+      setError('Unable to book appointment right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <section className="card form-card">
       <h1 className="page-title">Book Appointment</h1>
 
-      {feedback && <div className="alert alert-success">{feedback}</div>}
+      {loadingDoctors && <p>Loading doctors...</p>}
+      {error && <div className="alert alert-error">{error}</div>}
+      {successMsg && <div className="alert alert-success">{successMsg}</div>}
 
       <form onSubmit={handleSubmit}>
         <div className="form-group">
@@ -53,6 +132,7 @@ function BookAppointmentPage() {
             id="doctor"
             value={doctorId}
             onChange={(e) => setDoctorId(e.target.value)}
+            disabled={loadingDoctors || doctors.length === 0}
             required
           >
             {doctors.map((doc) => (
@@ -106,8 +186,13 @@ function BookAppointmentPage() {
 
         <div className="fee-preview">Payable fee: ₹{payableFee}</div>
 
-        <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-          Confirm Booking
+        <button
+          type="submit"
+          className="btn btn-primary"
+          style={{ width: '100%' }}
+          disabled={submitting || loadingDoctors || !doctorId}
+        >
+          {submitting ? 'Booking...' : 'Confirm Booking'}
         </button>
       </form>
     </section>
